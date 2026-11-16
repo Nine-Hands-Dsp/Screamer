@@ -614,7 +614,7 @@ PopupMenu ScreamerAudioProcessorEditor::buildContextMenu (int learnIdx)
     addHeader (menu, menuLnf.f, icoPedal, accent, "Screamer", "Overdrive  v" + String (JucePlugin_VersionString));
     PopupMenu factory;
     for (int i = 0; i < ScreamerAudioProcessor::getNumFactoryPresets(); ++i)
-        factory.addItem (100 + i, String (i + 1) + ". " + ScreamerAudioProcessor::getFactoryPreset (i).name, true, proc.currentPreset.load() == i);
+        NineHandsMenu::addItem (factory, 100 + i, String (i + 1) + ". " + ScreamerAudioProcessor::getFactoryPreset (i).name, NineHandsMenu::icoDot, true, proc.currentPreset.load() == i);
     menu.addSubMenu ("Factory presets", factory);
     PopupMenu load, save;
     for (int slot = 1; slot <= 9; ++slot)
@@ -627,24 +627,21 @@ PopupMenu ScreamerAudioProcessorEditor::buildContextMenu (int learnIdx)
     menu.addSubMenu ("Save user preset", save);
     menu.addSeparator();
 
-    PopupMenu gate;
+    PopupMenu settings;
     const int gNow = jlimit (0, 3, roundToInt (proc.rawAt (ScreamerAudioProcessor::rGate)));
-    const char* gateHelp[4] = { "Off (default, like the original pedal)", "Light", "Medium", "Strong (noisy pickups / hum)" };
-    for (int i = 0; i < 4; ++i) gate.addItem (50 + i, gateHelp[i], true, gNow == i);
-    menu.addSubMenu ("Noise gate", gate);
+    const char* gateNames[4] = { "Off (default)", "Light", "Medium", "Strong" };
+    settings.addSectionHeader ("Noise gate");
+    for (int i = 0; i < 4; ++i) NineHandsMenu::addItem (settings, 50 + i, gateNames[i], i == 0 ? icoDot : icoGate, true, gNow == i);
+    menu.addSubMenu ("Settings", settings);
     menu.addSeparator();
 
     PopupMenu midi;
     midi.addSectionHeader ("MIDI Learn");
     for (int i = 0; i < ScreamerAudioProcessor::numLearn; ++i)
-        midi.addItem (1000 + i, "Learn: " + String (ScreamerAudioProcessor::learnDef (i).name) + "  (" + ccText (i) + ")", true, lt == i);
+        NineHandsMenu::addItem (midi, 1000 + i, "Learn: " + String (ScreamerAudioProcessor::learnDef (i).name) + " (" + ccText (i) + ")", (i == 3) ? NineHandsMenu::icoSwitch : NineHandsMenu::icoMidi, true, lt == i);
     midi.addSeparator();
     midi.addItem (1200, "Cancel MIDI learn", lt >= 0);
     midi.addItem (1201, "Clear all MIDI assignments");
-    midi.addSeparator();
-    NineHandsWindow::addMidiFootswitchMode (midi, proc.rawAt (ScreamerAudioProcessor::rMidiFsMode) < 0.5f);
-    midi.addSeparator();
-    NineHandsWindow::addProgramChangeInfo (midi);
     menu.addSubMenu ("MIDI", midi);
     menu.addSeparator();
 
