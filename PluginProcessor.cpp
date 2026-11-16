@@ -42,7 +42,7 @@ const ScreamerAudioProcessor::LearnDef& ScreamerAudioProcessor::learnDef (int i)
         { "drive",  "Drive",      learnContinuous },
         { "tone",   "Tone",       learnContinuous },
         { "level",  "Level",      learnContinuous },
-        { "active", "Footswitch", learnFootswitch },
+        { "active", "Bypass", learnFootswitch },
     };
     return defs[jlimit (0, numLearn - 1, i)];
 }
@@ -148,7 +148,7 @@ float ScreamerAudioProcessor::mapCC (int k, float raw01)
 
 void ScreamerAudioProcessor::handleMidi (MidiBuffer& midi)
 {
-    const bool latching = rawAt (rMidiFsMode) < 0.5f;
+    const bool latching = true;                     // footswitchs MIDI : 127 = on / 0 = off (menu final)
 
     for (const auto meta : midi)
     {
@@ -222,12 +222,6 @@ void ScreamerAudioProcessor::handleMidi (MidiBuffer& midi)
             else known = false;
 
             if (known) { lastMidiCC = cc; lastMidiValue = v; ++midiCounter; }
-        }
-        else if (m.isProgramChange())
-        {
-            const int pc = m.getProgramChangeNumber();
-            if (pc < getNumFactoryPresets()) { pendingPreset = pc; triggerAsyncUpdate(); }
-            lastMidiProgram = pc; lastMidiCC = -2; ++midiCounter;
         }
     }
     midi.clear();
