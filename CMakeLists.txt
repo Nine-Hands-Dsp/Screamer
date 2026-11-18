@@ -39,7 +39,7 @@ juce_add_plugin(Screamer
   FORMATS VST3
   VST3_CATEGORIES Fx Distortion
   PRODUCT_NAME "Screamer"
-  VERSION 1.4.0
+  VERSION ${PROJECT_VERSION}
   DESCRIPTION "Overdrive - single pedal format"
   IS_SYNTH FALSE
   NEEDS_MIDI_INPUT TRUE
