@@ -15,7 +15,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS, OUT = sys.argv[1], sys.argv[2]
-VERSION = "1.3.5"
+VERSION = "1.6.0"
 TMP = os.path.join(ROOT, "tools", "manual_assets"); os.makedirs(TMP, exist_ok=True)
 FONTS = os.path.join(ROOT, "assets", "fonts")
 for n, f in (("Pop", "Poppins-Regular"), ("PopL", "Poppins-Light"), ("PopM", "Poppins-Medium"), ("PopB", "Poppins-Bold"),
@@ -121,7 +121,7 @@ FACTORY = [("Classic Drive", 5.0, 5.0, 5.0), ("Texas Blues", 2.5, 6.0, 7.5), ("M
            ("Warm & Round", 4.0, 3.0, 6.0), ("Bright Humbucker", 5.0, 7.5, 5.5), ("Full Drive", 10.0, 5.0, 4.5),
            ("Clean Mid Boost", 0.0, 5.0, 6.5)]
 FACT_DESC = {
- "fr": ["Tout à midi : le réglage de référence, overdrive chaude, médiums en avant, à peu près au niveau du son direct.",
+ "fr": ["Tout à midi : le réglage de référence, overdrive chaude, médiums en avant, un peu plus fort que le son direct.",
         "Peu de drive, beaucoup de level, tone un peu ouvert : pousse un ampli clair vers une saturation chantante.",
         "Drive à zéro, Level à fond, Tone vers 13 h : l'astuce classique du metal. La pédale sature à peine mais retire le grave avant l'ampli : les palm mutes d'une 7 cordes en Sol restent serrés et précis.",
         "Un crunch léger qui s'éclaircit quand on joue doucement ou qu'on baisse le volume de la guitare.",
@@ -130,16 +130,16 @@ FACT_DESC = {
         "Tone vers 10 h : chaud et rond, calme les micros simples brillants.",
         "Tone vers 14 h : ouvre des humbuckers sombres.",
         "Drive à fond : le sustain maximum du circuit, toujours plus doux qu'une distorsion.",
-        "Drive à zéro : presque clair, seulement la bosse de médiums du TS et le grave resserré."]}
+        "Drive à zéro : presque clair, seulement la bosse de médiums et le grave resserré."]}
 
 T = {
 "fr": dict(
  lang="FRANÇAIS", sub="Overdrive",
  intro_t="1. Présentation",
- intro=["<b>SCREAMER</b> est un plugin NINE HANDS | DSP, l'overdrive verte qui a défini, avec sa sœur: une saturation chaude et douce, médiums en avant et grave serré, utilisée pour pousser les amplis du blues au metal.",
-        "Le circuit est reproduit <b>étage par étage</b> avec les valeurs de l'original : tampon d'entrée, étage d'écrêtage autour de la première moitié de l'ampli op JRC4558, étage de tonalité autour de la seconde moitié, potentiomètre Level et tampon de sortie. L'étage d'écrêtage est résolu à chaque échantillon (intégration par la méthode des trapèzes et méthode de Newton sur l'équation de Shockley des deux diodes 1S1588), en sur-échantillonnage x4. Rien n'est ajouté par-dessus : la bosse de médiums, l'écrêtage doux et la façon dont la pédale s'éclaircit viennent des composants eux-mêmes.",
-        "Pourquoi ce son : dans l'étage d'écrêtage, seules les fréquences au-dessus d'environ <b>720 Hz</b> (4,7 k + 47 nF vers la masse) sont amplifiées ; le grave passe avec un gain de 1, propre. Les deux diodes sont dans la boucle de contre-réaction de l'ampli op : la sortie est le signal propre <i>plus</i> les médiums écrêtés en douceur, une saturation « à lampes » qui garde la dynamique du jeu. Un passe-bas à 723 Hz (1 k + 220 nF) adoucit ensuite l'aigu, et l'étage de tonalité actif rend autant d'aigu que vous voulez.",
-        "Le visuel est un design original NINE HANDS | DSP : la disposition des potards (Drive et Level en haut, Tone plus petit au milieu) sur un boîtier rouge sang de bœuf imprimé d'un grand visage qui crie, passant sous toutes les commandes et inscriptions ; Screamer n'est pas affilié à, et et ne servent qu'à décrire le circuit reproduit."],
+ intro=["<b>SCREAMER</b> est une overdrive NINE HANDS | DSP : une saturation chaude et douce, médiums en avant et grave serré, faite pour pousser un ampli, du blues au metal.",
+        "Le circuit est modélisé <b>étage par étage</b> : étage d'écrêtage à deux diodes dans la contre-réaction d'un ampli op, étage de tonalité actif, potentiomètre Level. L'étage d'écrêtage est résolu à chaque échantillon, en sur-échantillonnage x4. Rien n'est ajouté par-dessus : la bosse de médiums, l'écrêtage doux et la façon dont la pédale s'éclaircit quand on joue doucement viennent du circuit lui-même.",
+        "Pourquoi ce son : dans l'étage d'écrêtage, seules les fréquences au-dessus d'environ <b>720 Hz</b> sont amplifiées ; le grave passe avec un gain de 1, propre. Les deux diodes sont dans la boucle de contre-réaction : la sortie est le signal propre <i>plus</i> les médiums écrêtés en douceur, une saturation qui garde la dynamique du jeu. Un passe-bas à 723 Hz adoucit ensuite l'aigu, et l'étage de tonalité actif rend autant d'aigu que vous voulez.",
+        "Le visuel est un design original NINE HANDS | DSP : Drive et Level en haut, Tone plus petit au milieu, sur un boîtier rouge sang de bœuf imprimé d'un grand visage qui crie, sous toutes les commandes et inscriptions."],
  inst_t="2. Installation",
  inst=[("Windows", "Cliquez sur le bouton <b>Télécharger Windows</b> de la page GitHub Nine-Hands-Dsp/screamer (il donne toujours la dernière version), décompressez <b>Screamer-VST3-Windows.zip</b> et copiez le dossier <b>Screamer.vst3</b> dans <b>C:\\Program Files\\Common Files\\VST3</b>."),
        ("macOS", "Cliquez sur <b>Télécharger macOS</b>, décompressez <b>Screamer-VST3-macOS.zip</b> et copiez <b>Screamer.vst3</b> dans <b>~/Bibliothèque/Audio/Plug-Ins/VST3</b>. Si macOS le bloque, tapez <b>xattr -cr ~/Library/Audio/Plug-Ins/VST3/Screamer.vst3</b> dans le Terminal. Le binaire est universel (Apple Silicon et Intel)."),
@@ -156,13 +156,13 @@ T = {
    ["8", "IN", "Jack d'entrée."]],
  on_cap="Bypass, puis effet actif : LED rouge, la façade reçoit sa lumière.",
  ctl_t="4. Les commandes en détail",
- ctl=[("DRIVE", "Le potentiomètre Drive de 500 k (courbe log), en série avec 51 k dans la contre-réaction de l'étage d'écrêtage. Au minimum, le gain des médiums est déjà d'environ 12 (+21 dB) : avec une guitare normale la pédale craque déjà un peu et reste claire quand on joue doucement. Au maximum, le gain atteint environ 118 (+41 dB) et le condensateur de 51 pF aux bornes des diodes coupe l'écrêtage au-dessus d'environ 5,7 kHz : la saturation devient plus douce, pas plus grésillante. Le grave, sous 720 Hz, n'est jamais amplifié : même à fond il reste serré. Comme l'écrêtage est doux et que le signal propre passe avec lui, la saturation réagit fortement à l'attaque et au volume de la guitare."),
-      ("TONE", "L'étage de tonalité actif avec ses vraies valeurs (pot 20 k, 220 ohms + 220 nF du curseur à la masse, 1 k / 220 nF à l'entrée, 1 k de contre-réaction). Au minimum, il ajoute une seconde pente sur l'aigu (environ −19 dB à 4 kHz : sombre et rond) ; au maximum, il rend l'aigu (environ −2,5 dB à 4 kHz : ouvert et tranchant). Sur la pédale, l'essentiel de la variation se fait dans le dernier tiers de la course ; sur Screamer la courbe du potard est répartie pour que chaque cran change l'aigu de la même quantité, entre exactement les mêmes extrêmes."),
-      ("LEVEL", "Le potentiomètre Level de 100 k (courbe log) : 0 = coupé. Avec Drive et Tone à midi et une guitare qui crête à 0,1 – 0,15 V (environ −20 à −16 dBFS), midi donne à peu près le niveau de la guitare en bypass ; à fond, environ +14 à +16 dB, de quoi attaquer fort l'entrée d'un ampli. Il n'y a pas de plafond à 0 dBFS : comme sur la pédale, la sortie peut dépasser 0 dBFS (le DAW calcule en virgule flottante), jusqu'à l'excursion des amplis op de la pédale en 9 V, environ ±3,4 V (≈ +10,6 dBFS) ; un simulateur d'ampli placé après Screamer est donc poussé aussi fort qu'un vrai ampli.")],
+ ctl=[("DRIVE", "Quantité de saturation. Au minimum, le gain des médiums est déjà d'environ 12 (+21 dB) : avec une guitare normale la pédale craque un peu et reste claire quand on joue doucement. La saturation monte dès le début de la course et s'épaissit régulièrement jusqu'au maximum, où le gain atteint environ 118 (+41 dB) ; un petit condensateur aux bornes des diodes adoucit alors l'écrêtage au-dessus d'environ 5,7 kHz : la saturation devient plus épaisse, pas plus grésillante. Le grave, sous 720 Hz, n'est jamais amplifié : même à fond il reste serré. Comme l'écrêtage est doux et que le signal propre passe avec lui, la saturation réagit fortement à l'attaque et au volume de la guitare."),
+      ("TONE", "Étage de tonalité actif. Au minimum, il ajoute une seconde pente sur l'aigu (sombre et rond) ; au maximum, il rend l'aigu (ouvert et tranchant). Le premier dixième de la course change très peu ; l'essentiel de la variation se fait entre 25 et 75 %, et dès 80 % l'aigu est presque au maximum."),
+      ("LEVEL", "Volume de sortie, proportionnel à la position du potard : 0 = coupé, midi = 6 dB sous le maximum. Avec Drive et Tone à midi et un signal de guitare à environ −18 dBFS crête, midi donne environ +5 dB et le maximum environ +11 dB, de quoi attaquer fort l'entrée d'un ampli. Il n'y a pas de plafond à 0 dBFS : la sortie peut dépasser 0 dBFS (le DAW calcule en virgule flottante), jusqu'à l'excursion des amplis op de la pédale en 9 V, environ ±3,4 V (≈ +10,6 dBFS) ; un simulateur d'ampli placé après Screamer est donc poussé aussi fort qu'un vrai ampli.")],
  fs_t="5. Footswitch, LED et noise gate",
  fs=["<b>Footswitch</b> : il bascule dès l'appui et le bouton s'assombrit tant qu'on appuie. En bypass, le signal sec passe, aligné dans le temps sur la latence du sur-échantillonnage annoncée au DAW.",
      "<b>LED</b> : rouge quand l'effet est actif, en fondu ; la façade autour et le flanc de l'écrou du footswitch reçoivent sa lumière.",
-     "<b>Noise gate</b> (clic droit &gt; Noise gate) : <b>Off</b> par défaut, comme la pédale d'origine, ou Light, Medium, Strong pour des micros bruyants. N'agit que sur l'effet."],
+     "<b>Noise gate</b> (clic droit &gt; Noise gate) : <b>Off</b> par défaut, ou Light, Medium, Strong pour des micros bruyants. N'agit que sur l'effet."],
  midi_t="6. MIDI",
  midi_intro=["Toutes les commandes se pilotent depuis un contrôleur MIDI (footswitchs, pédales d'expression, potards). Screamer écoute tous les canaux MIDI. <b>Aucun CC n'est assigné d'office</b> : vous choisissez chacun avec le <b>MIDI Learn</b>."],
  midi_hdr=["Commande", "Assignation", "Type"],
@@ -187,9 +187,9 @@ T = {
  tech_t="10. Caractéristiques techniques",
  tech=[["Format", "VST3 (Windows 64 bits, macOS universel)"], ["Canaux", "Mono ou stéréo"],
        ["Latence", "32 échantillons (filtre de sur-échantillonnage), annoncée au DAW"],
-       ["Circuit", "tampon d'entrée (≈18 Hz), étage d'écrêtage (4,7 k + 47 nF, 51 k + Drive 500 k log, 51 pF, 2 × 1S1588), étage de tonalité (1 k / 220 nF, pot 20 k, 220 ohms + 220 nF, 1 k), Level 100 k log, tampon de sortie"],
+       ["Circuit", "coupe-bas d'entrée (5 Hz), étage d'écrêtage (4,7 k + 47 nF, 51 k + Drive 500 k, 51 pF, 2 diodes silicium), étage de tonalité actif (1 k / 220 nF, pot 20 k, 220 ohms + 220 nF, 1 k), Level proportionnel"],
        ["Gain (médiums)", "environ +21 dB (Drive à 0) à +41 dB (Drive à 10), écrêtage doux par diodes"],
-       ["Level", "coupé à environ +15 dB ; midi ≈ niveau de la guitare avec Drive / Tone à midi ; pas de plafond à 0 dBFS (excursion de la pédale ±3,4 V)"],
+       ["Level", "coupé à environ +11 dB (Drive et Tone à midi, guitare à −18 dBFS crête) ; midi = 6 dB sous le maximum ; pas de plafond à 0 dBFS (excursion de la pédale ±3,4 V)"],
        ["Traitement", "étage d'écrêtage résolu à chaque échantillon (trapèzes + Newton), sur-échantillonnage x4, étage de tonalité exact du 2e ordre (bilinéaire), paramètres lissés"],
        ["Processeur", "environ 5 à 10 % d'un cœur à 48 kHz (stéréo), selon l'ordinateur"],
        ["MIDI", "tous les canaux ; MIDI Learn sur les 4 commandes (rien d'assigné par défaut), CC 14 bits, Program Change 1-10"],

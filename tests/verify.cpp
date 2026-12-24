@@ -1,4 +1,4 @@
-// Verifications du moteur SCREAMER contre les valeurs publiees (Electrosmash, Geofex, Yeh DAFx07)
+// Verifications du moteur SCREAMER (gain de l'etage d'ecretage contre la formule, repliement, bypass, frequences)
 #include "../ScreamerDSP.h"
 #include <cstdio>
 #include <complex>
@@ -9,7 +9,7 @@ using cd = std::complex<double>;
 static double clipGainDb (double f, double drive01)
 {
     const cd s (0, 2 * pi * f);
-    const double rf = ClipStage::R6 + ClipStage::Pdrive * audioTaper (drive01);
+    const double rf = ClipStage::R6 + ClipStage::Pdrive * driveTaper (drive01);
     const cd zf = 1.0 / (1.0 / rf + s * ClipStage::C4);
     const cd zi = ClipStage::R4 + 1.0 / (s * ClipStage::C3);
     return 20 * std::log10 (std::abs (1.0 + zf / zi));
@@ -33,7 +33,7 @@ int main()
             std::printf ("   drive %.0f  %6.0f Hz : %6.2f / %6.2f\n", d * 10, f, 20 * std::log10 (pk / 0.001), clipGainDb (f, d));
         }
     }
-    std::printf ("   gain mini / maxi a 1 kHz sans 51 pF ni 47 nF : %.1f / %.1f (Electrosmash : ~12 / ~118)\n",
+    std::printf ("   gain mini / maxi a 1 kHz sans 51 pF ni 47 nF : %.1f / %.1f\n",
                  1 + ClipStage::R6 / ClipStage::R4, 1 + (ClipStage::R6 + ClipStage::Pdrive) / ClipStage::R4);
 
     // 2. repliement : sinus 4 kHz fort, drive 10 -> energie hors harmoniques

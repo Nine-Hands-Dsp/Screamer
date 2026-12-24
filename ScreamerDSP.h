@@ -1,20 +1,20 @@
 #pragma once
 //==============================================================================
 // SCREAMER (NINE HANDS | DSP) - moteur audio, sans dependance JUCE (testable hors plugin).
-// Reproduction, modele du circuit etage par etage
-//  IN -> tampon d'entree (Q1 2SC1815 suiveur, liaison 20 nF sur ~446 k : passe-haut ~18 Hz)
-//     -> liaison 1 uF / 10 k (passe-haut ~16 Hz)
+// Overdrive a diodes, modele du circuit etage par etage
+//  IN -> liaisons d'entree (coupe-bas 5 Hz)
 //     -> [sur-echantillonnage x4]
-//     -> ETAGE D'ECRETAGE (JRC4558 non inverseur) :
+//     -> ETAGE D'ECRETAGE (ampli op non inverseur) :
 //          vers la masse : 4,7 k + 47 nF (seules les frequences au-dessus de ~720 Hz sont amplifiees :
 // le grave passe a gain 1, propre -> c'est le « mid hump » et le grave serre)
-//          contre-reaction : (51 k + DRIVE 500 k log) // 51 pF // 2 diodes 1S1588 tete-beche
+//          contre-reaction : (51 k + DRIVE 500 k, loi x^1,5) // 51 pF // 2 diodes silicium tete-beche
 //          sortie = entree + tension aux bornes des diodes : le signal propre se melange a l'ecretage doux
 //          resolu a chaque echantillon (trapezes + Newton, equation de Shockley des diodes)
 //     -> [decimation]
 //     -> TONE : 1 k / 220 nF (passe-bas 723 Hz) + etage actif du 2e ampli op (pot 20 k, 220 ohms + 220 nF
-//          au curseur, 10 k, 1 k de contre-reaction) : fonction de transfert exacte du 2e ordre, transformee bilineaire
-// > LEVEL (pot 100 k log) -> tampon de sortie (470 ohms / 100 k) -> OUT
+//          au curseur, 10 k, 1 k de contre-reaction) : fonction de transfert exacte du 2e ordre, transformee bilineaire ;
+//          courbe du potard en table (ToneTaper)
+//     -> LEVEL (gain proportionnel a la position) -> OUT
 // Echantillons en volts (guitare ~ 0,1 a 0,5 V crete).
 //==============================================================================
 
@@ -199,8 +199,15 @@ namespace screamer
         return (std::pow (b, x) - 1.0) / (b - 1.0);
     }
 
+    // DRIVE : loi x^1,5 (la distorsion monte tot dans la course)
+    inline double driveTaper (double x)
+    {
+        x = std::min (1.0, std::max (0.0, x));
+        return x * std::sqrt (x);
+    }
+
     //--------------------------------------------------------------------------
-    // Etage d'ecretage (1re moitie du JRC4558), resolu a la frequence sur-echantillonnee
+    // Etage d'ecretage (1re moitie de l'ampli op double), resolu a la frequence sur-echantillonnee
     //--------------------------------------------------------------------------
     struct ClipStage
     {
@@ -208,7 +215,7 @@ namespace screamer
         static constexpr double R4 = 4.7e3, C3 = 47e-9;      // branche vers la masse : passe-haut ~720 Hz
         static constexpr double R6 = 51e3, C4 = 51e-12;      // contre-reaction
         static constexpr double Pdrive = 500e3;               // DRIVE 500 k log
-        // diode 1S1588 (equivalente 1N4148 / 1N914)
+        // diodes silicium de petit signal
         static constexpr double Is = 2.52e-9, nVt = 1.752 * 0.025852;
         static constexpr double rail = 3.4;                   // excursion de sortie du 4558 en 9 V (autour de 4,5 V)
 
@@ -226,7 +233,7 @@ namespace screamer
         }
         void reset() { vc = ic3 = vd = icap = 0.0; }
 
-        void setDrive (double knob01) { rf = R6 + Pdrive * audioTaper (knob01); }
+        void setDrive (double knob01) { rf = R6 + Pdrive * driveTaper (knob01); }
 
         inline double process (double vp) noexcept
         {
@@ -268,7 +275,7 @@ namespace screamer
     };
 
     //--------------------------------------------------------------------------
-    // Etage TONE (2e moitie du JRC4558) : 1 k / 220 nF // 10 k a l'entree +, pot 20 k entre les entrees + et -,
+    // Etage TONE (2e moitie de l'ampli op double) : 1 k / 220 nF // 10 k a l'entree +, pot 20 k entre les entrees + et -,
     // 220 ohms + 220 nF du curseur a la masse, 1 k de la sortie a l'entree -.
     // H(s) = (1/Rs)(G + s(G.tau + Cz(1 + Rf/Rr))) / (Gs.G + s(Gs(G.tau + Cz) + Cs.G + Cz/Rl) + s^2 Cs(G.tau + Cz))
     //   G = 1/Rl + 1/Rr, Gs = 1/Rs + 1/Ri, tau = Rz.Cz  (Rl : cote entree +, Rr : cote entree -)
@@ -311,9 +318,8 @@ namespace screamer
     };
 
     //--------------------------------------------------------------------------
-    // Courbe du potard TONE : a un pot dont l'effet se concentre en fin de course ;
-    // ici la position electrique est choisie pour que l'aigu (4 kHz) varie regulierement en dB
-    // d'un bout a l'autre de la course, avec les memes extremes que la pedale.
+    // Courbe du potard TONE : position electrique du curseur (0 sombre, 1 brillant) pour chaque position
+    // du potard : course douce jusqu'a ~10 %, action surtout entre 25 et 75 %, presque au maximum des 80 %.
     //--------------------------------------------------------------------------
     struct ToneTaper
     {
@@ -321,20 +327,25 @@ namespace screamer
         double table[N] {};
         void build()
         {
-            const double f = 4000.0;
-            const double lo = ToneStage::magDb (0.0, f), hi = ToneStage::magDb (1.0, f);
-            for (int n = 0; n < N; ++n)
-            {
-                const double target = lo + (hi - lo) * (double) n / (N - 1);
-                double a = 0.0, b = 1.0;
-                for (int it = 0; it < 60; ++it)
-                {
-                    const double m = 0.5 * (a + b);
-                    (ToneStage::magDb (m, f) < target ? a : b) = m;
-                }
-                table[n] = 0.5 * (a + b);
-            }
-            table[0] = 0.0; table[N - 1] = 1.0;
+            static constexpr double t[N] = {
+            0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+            0.0000, 0.0000, 0.0012, 0.0041, 0.0080, 0.0123, 0.0162, 0.0193,
+            0.0210, 0.0223, 0.0234, 0.0244, 0.0253, 0.0261, 0.0271, 0.0282,
+            0.0295, 0.0312, 0.0332, 0.0356, 0.0383, 0.0411, 0.0441, 0.0471,
+            0.0500, 0.0528, 0.0556, 0.0585, 0.0614, 0.0646, 0.0681, 0.0721,
+            0.0765, 0.0821, 0.0887, 0.0960, 0.1040, 0.1135, 0.1240, 0.1347,
+            0.1445, 0.1528, 0.1599, 0.1663, 0.1723, 0.1781, 0.1841, 0.1905,
+            0.1976, 0.2055, 0.2144, 0.2240, 0.2340, 0.2443, 0.2547, 0.2650,
+            0.2750, 0.2848, 0.2945, 0.3043, 0.3141, 0.3238, 0.3336, 0.3434,
+            0.3531, 0.3625, 0.3716, 0.3807, 0.3899, 0.3996, 0.4098, 0.4208,
+            0.4325, 0.4441, 0.4568, 0.4716, 0.4897, 0.5150, 0.5587, 0.6144,
+            0.6730, 0.7253, 0.7642, 0.7992, 0.8326, 0.8631, 0.8895, 0.9106,
+            0.9250, 0.9351, 0.9441, 0.9519, 0.9587, 0.9644, 0.9692, 0.9730,
+            0.9758, 0.9783, 0.9805, 0.9825, 0.9842, 0.9857, 0.9871, 0.9883,
+            0.9894, 0.9904, 0.9913, 0.9923, 0.9932, 0.9941, 0.9950, 0.9958,
+            0.9966, 0.9973, 0.9980, 0.9986, 0.9991, 0.9995, 0.9997, 0.9999,
+            1.0000 };
+            for (int n = 0; n < N; ++n) table[n] = t[n];
         }
         double map (double x01) const
         {
@@ -363,9 +374,9 @@ namespace screamer
             clip.prepare (sr * Oversampler4::factor);
             tone.prepare (sr);
             tp = taper;
-            // tampon d'entree : 20 nF sur ~446 k ; liaison 1 uF sur 10 k
-            hpIn.setLP (sr, 1.0 / (2 * pi * 446e3 * 20e-9));
-            hpC2.setLP (sr, 1.0 / (2 * pi * 10e3 * 1e-6));
+            // liaisons d'entree : coupe-bas a 5 Hz (tout le grave sous 40 Hz est garde)
+            hpIn.setLP (sr, 5.0);
+            hpC2.setLP (sr, 5.0);
             // sortie : liaison 10 uF sur 100 k ; derive negligeable, retire le continu
             hpOut.setLP (sr, 3.0);
             reset();
@@ -410,7 +421,7 @@ namespace screamer
             nCh = std::min (maxChannels, std::max (1, numChannels));
             if (! taperReady) { taper.build(); taperReady = true; }
             for (auto& c : ch) c.prepare (sr, &taper);
-            for (auto* s : { &sDrive, &sTone, &sLevel }) s->setTime (sr, 14.0);
+            for (auto* s : { &sDrive, &sTone, &sLevel }) s->setTime (sr, 2.0);    // potards suivis en ~2 ms
             sActive.setTime (sr, 3.0);
             first = true;
             counter = 0;
@@ -428,11 +439,11 @@ namespace screamer
         static double latencySamples() { return Oversampler4::latency(); }
         static int latencyInt() { return (int) std::lround (Oversampler4::latency()); }
 
-        // LEVEL : pot 100 k log monte en diviseur (0 = coupe)
+        // LEVEL : gain proportionnel a la position (50 % = -6 dB sous le maximum)
+        static constexpr float levelMax = 1.048f;
         static float levelGain (float knob)
         {
-            const double l = audioTaper (knob / 10.0);
-            return (float) l;
+            return levelMax * clampf (knob / 10.0f, 0.0f, 1.0f);
         }
 
         void process (float* const* io, int numSamples, const Params& p)
@@ -459,7 +470,7 @@ namespace screamer
                     for (int c = 0; c < nCh; ++c) { ch[c].setDrive (dr / 10.0); ch[c].setTone (tn / 10.0); }
                 }
 
-                const float out = levelGain (lv) * outTrim;
+                const float out = levelGain (lv);
 
                 float gg = 1.0f;
                 if (p.gate > 0)
@@ -490,9 +501,6 @@ namespace screamer
             }
         }
 
-        // calibrage : DRIVE / TONE / LEVEL a midi, guitare de 0,1 a 0,15 V crete -> niveau de la guitare seule (+-2 dB) ;
-        // LEVEL a fond : +14 a +16 dB, pour pousser l'ampli (reglage metal « drive a 0, level a fond »)
-        float outTrim = 2.0f;
 
     private:
         // v1.3 : plus de plafond a 0 dBFS (il ecrasait le reglage metal LEVEL a fond devant l'ampli). Le seul plafond est
