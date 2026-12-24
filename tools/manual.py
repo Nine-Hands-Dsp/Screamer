@@ -15,7 +15,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS, OUT = sys.argv[1], sys.argv[2]
-VERSION = "1.6.0"
+VERSION = "1.6.1"
 TMP = os.path.join(ROOT, "tools", "manual_assets"); os.makedirs(TMP, exist_ok=True)
 FONTS = os.path.join(ROOT, "assets", "fonts")
 for n, f in (("Pop", "Poppins-Regular"), ("PopL", "Poppins-Light"), ("PopM", "Poppins-Medium"), ("PopB", "Poppins-Bold"),
@@ -157,7 +157,7 @@ T = {
  on_cap="Bypass, puis effet actif : LED rouge, la façade reçoit sa lumière.",
  ctl_t="4. Les commandes en détail",
  ctl=[("DRIVE", "Quantité de saturation. Au minimum, le gain des médiums est déjà d'environ 12 (+21 dB) : avec une guitare normale la pédale craque un peu et reste claire quand on joue doucement. La saturation monte dès le début de la course et s'épaissit régulièrement jusqu'au maximum, où le gain atteint environ 118 (+41 dB) ; un petit condensateur aux bornes des diodes adoucit alors l'écrêtage au-dessus d'environ 5,7 kHz : la saturation devient plus épaisse, pas plus grésillante. Le grave, sous 720 Hz, n'est jamais amplifié : même à fond il reste serré. Comme l'écrêtage est doux et que le signal propre passe avec lui, la saturation réagit fortement à l'attaque et au volume de la guitare."),
-      ("TONE", "Étage de tonalité actif. Au minimum, il ajoute une seconde pente sur l'aigu (sombre et rond) ; au maximum, il rend l'aigu (ouvert et tranchant). Le premier dixième de la course change très peu ; l'essentiel de la variation se fait entre 25 et 75 %, et dès 80 % l'aigu est presque au maximum."),
+      ("TONE", "Étage de tonalité actif. Au minimum, il ajoute une seconde pente sur l'aigu (sombre et rond) ; au maximum, il rend l'aigu (ouvert et tranchant). La course n'est pas linéaire : un léger surcroît de présence vers 20-25 %, la position la plus sombre autour de 55 %, puis l'aigu s'ouvre nettement au-delà de 60 % et atteint presque son maximum vers 90 %."),
       ("LEVEL", "Volume de sortie, proportionnel à la position du potard : 0 = coupé, midi = 6 dB sous le maximum. Avec Drive et Tone à midi et un signal de guitare à environ −18 dBFS crête, midi donne environ +5 dB et le maximum environ +11 dB, de quoi attaquer fort l'entrée d'un ampli. Il n'y a pas de plafond à 0 dBFS : la sortie peut dépasser 0 dBFS (le DAW calcule en virgule flottante), jusqu'à l'excursion des amplis op de la pédale en 9 V, environ ±3,4 V (≈ +10,6 dBFS) ; un simulateur d'ampli placé après Screamer est donc poussé aussi fort qu'un vrai ampli.")],
  fs_t="5. Footswitch, LED et noise gate",
  fs=["<b>Footswitch</b> : il bascule dès l'appui et le bouton s'assombrit tant qu'on appuie. En bypass, le signal sec passe, aligné dans le temps sur la latence du sur-échantillonnage annoncée au DAW.",

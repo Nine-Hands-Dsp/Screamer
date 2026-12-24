@@ -319,7 +319,7 @@ namespace screamer
 
     //--------------------------------------------------------------------------
     // Courbe du potard TONE : position electrique du curseur (0 sombre, 1 brillant) pour chaque position
-    // du potard : course douce jusqu'a ~10 %, action surtout entre 25 et 75 %, presque au maximum des 80 %.
+    // du potard : grave stable sur le premier quart, sombre au milieu de la course, brillance qui s'ouvre au-dela de 60 %.
     //--------------------------------------------------------------------------
     struct ToneTaper
     {
@@ -328,23 +328,23 @@ namespace screamer
         void build()
         {
             static constexpr double t[N] = {
-            0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
-            0.0000, 0.0000, 0.0012, 0.0041, 0.0080, 0.0123, 0.0162, 0.0193,
-            0.0210, 0.0223, 0.0234, 0.0244, 0.0253, 0.0261, 0.0271, 0.0282,
-            0.0295, 0.0312, 0.0332, 0.0356, 0.0383, 0.0411, 0.0441, 0.0471,
-            0.0500, 0.0528, 0.0556, 0.0585, 0.0614, 0.0646, 0.0681, 0.0721,
-            0.0765, 0.0821, 0.0887, 0.0960, 0.1040, 0.1135, 0.1240, 0.1347,
-            0.1445, 0.1528, 0.1599, 0.1663, 0.1723, 0.1781, 0.1841, 0.1905,
-            0.1976, 0.2055, 0.2144, 0.2240, 0.2340, 0.2443, 0.2547, 0.2650,
-            0.2750, 0.2848, 0.2945, 0.3043, 0.3141, 0.3238, 0.3336, 0.3434,
-            0.3531, 0.3625, 0.3716, 0.3807, 0.3899, 0.3996, 0.4098, 0.4208,
-            0.4325, 0.4441, 0.4568, 0.4716, 0.4897, 0.5150, 0.5587, 0.6144,
-            0.6730, 0.7253, 0.7642, 0.7992, 0.8326, 0.8631, 0.8895, 0.9106,
-            0.9250, 0.9351, 0.9441, 0.9519, 0.9587, 0.9644, 0.9692, 0.9730,
-            0.9758, 0.9783, 0.9805, 0.9825, 0.9842, 0.9857, 0.9871, 0.9883,
-            0.9894, 0.9904, 0.9913, 0.9923, 0.9932, 0.9941, 0.9950, 0.9958,
-            0.9966, 0.9973, 0.9980, 0.9986, 0.9991, 0.9995, 0.9997, 0.9999,
-            1.0000 };
+            0.0061, 0.0065, 0.0069, 0.0074, 0.0080, 0.0086, 0.0093, 0.0101,
+            0.0108, 0.0117, 0.0126, 0.0136, 0.0147, 0.0159, 0.0173, 0.0186,
+            0.0201, 0.0217, 0.0236, 0.0256, 0.0278, 0.0301, 0.0325, 0.0349,
+            0.0374, 0.0398, 0.0423, 0.0449, 0.0476, 0.0504, 0.0535, 0.0568,
+            0.0604, 0.0644, 0.0689, 0.0738, 0.0792, 0.0849, 0.0910, 0.0975,
+            0.1042, 0.1117, 0.1203, 0.1295, 0.1392, 0.1492, 0.1599, 0.1712,
+            0.1833, 0.1959, 0.2091, 0.2228, 0.2371, 0.2519, 0.2674, 0.2834,
+            0.3001, 0.3176, 0.3361, 0.3554, 0.3756, 0.3965, 0.4179, 0.4399,
+            0.4623, 0.4858, 0.5109, 0.5363, 0.5614, 0.5860, 0.6107, 0.6349,
+            0.6580, 0.6801, 0.7015, 0.7220, 0.7414, 0.7597, 0.7772, 0.7938,
+            0.8093, 0.8240, 0.8381, 0.8511, 0.8630, 0.8739, 0.8841, 0.8933,
+            0.9016, 0.9090, 0.9158, 0.9220, 0.9276, 0.9329, 0.9378, 0.9423,
+            0.9464, 0.9502, 0.9538, 0.9572, 0.9605, 0.9636, 0.9664, 0.9691,
+            0.9716, 0.9739, 0.9760, 0.9779, 0.9797, 0.9813, 0.9829, 0.9843,
+            0.9856, 0.9867, 0.9878, 0.9888, 0.9898, 0.9907, 0.9915, 0.9923,
+            0.9929, 0.9935, 0.9941, 0.9947, 0.9952, 0.9957, 0.9961, 0.9964,
+            0.9967 };
             for (int n = 0; n < N; ++n) table[n] = t[n];
         }
         double map (double x01) const
@@ -391,7 +391,7 @@ namespace screamer
 
         inline float process (float x) noexcept
         {
-            const float vin = hpC2.hp (hpIn.hp (x));
+            const float vin = hpC2.hp (hpIn.hp (x)) * inSens;
             float up[Oversampler4::factor];
             os.up (vin, up);
             for (int i = 0; i < Oversampler4::factor; ++i)
@@ -407,6 +407,7 @@ namespace screamer
         ToneStage tone;
         const ToneTaper* tp = nullptr;
         OnePole hpIn, hpC2, hpOut;
+        static constexpr float inSens = 0.851f;   // sensibilite d'entree (-1,4 dB)
     };
 
     //--------------------------------------------------------------------------
@@ -421,7 +422,7 @@ namespace screamer
             nCh = std::min (maxChannels, std::max (1, numChannels));
             if (! taperReady) { taper.build(); taperReady = true; }
             for (auto& c : ch) c.prepare (sr, &taper);
-            for (auto* s : { &sDrive, &sTone, &sLevel }) s->setTime (sr, 2.0);    // potards suivis en ~2 ms
+            for (auto* s : { &sDrive, &sTone, &sLevel }) s->setTime (sr, 1.0);    // potards suivis en ~1 ms
             sActive.setTime (sr, 3.0);
             first = true;
             counter = 0;
@@ -440,7 +441,7 @@ namespace screamer
         static int latencyInt() { return (int) std::lround (Oversampler4::latency()); }
 
         // LEVEL : gain proportionnel a la position (50 % = -6 dB sous le maximum)
-        static constexpr float levelMax = 1.048f;
+        static constexpr float levelMax = 1.080f;
         static float levelGain (float knob)
         {
             return levelMax * clampf (knob / 10.0f, 0.0f, 1.0f);

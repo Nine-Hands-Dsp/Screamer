@@ -1,5 +1,11 @@
 # Changelog Screamer
 
+## 1.6.1 (24 déc. 2026)
+- Saturation un peu plus douce à niveau égal, sur toute la course de DRIVE.
+- TONE : nouvelle course, plus de présence vers 20-25 %, plus sombre au milieu, l'aigu s'ouvre au-delà de 60 % ; un peu moins de grave autour de 100 Hz.
+- Sortie environ 0,3 dB plus forte à réglage égal.
+- Les potards répondent encore plus vite (environ 1 ms).
+
 ## 1.6.0 (24 déc. 2026)
 - Son revu sur toute la course des potards : saturation plus douce au repos et qui monte plus tôt avec DRIVE, grave plus plein sous 200 Hz, aigu un peu plus sombre.
 - TONE : nouvelle course, presque sans effet sur le premier dixième, l'essentiel du réglage entre 25 et 75 %.
