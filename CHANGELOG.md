@@ -1,5 +1,8 @@
 # Changelog Screamer
 
+## 1.6.2 (25 déc. 2026)
+- Entrée plus douce sur les signaux très forts (au-delà d'environ −12 dBFS) : la pédale comprime davantage les grosses attaques, jusqu'à environ 3 dB de moins sur les crêtes avec un signal à 0 dBFS. Le son reste identique à niveau de jeu normal.
+
 ## 1.6.1 (24 déc. 2026)
 - Saturation un peu plus douce à niveau égal, sur toute la course de DRIVE.
 - TONE : nouvelle course, plus de présence vers 20-25 %, plus sombre au milieu, l'aigu s'ouvre au-delà de 60 % ; un peu moins de grave autour de 100 Hz.

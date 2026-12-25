@@ -391,7 +391,8 @@ namespace screamer
 
         inline float process (float x) noexcept
         {
-            const float vin = hpC2.hp (hpIn.hp (x)) * inSens;
+            float vin = hpC2.hp (hpIn.hp (x)) * inSens;
+            vin = vin / std::sqrt (1.0f + vin * vin * (1.0f / (satV * satV)));   // l'etage d'entree s'arrondit sur les signaux tres forts
             float up[Oversampler4::factor];
             os.up (vin, up);
             for (int i = 0; i < Oversampler4::factor; ++i)
@@ -408,6 +409,7 @@ namespace screamer
         const ToneTaper* tp = nullptr;
         OnePole hpIn, hpC2, hpOut;
         static constexpr float inSens = 0.851f;   // sensibilite d'entree (-1,4 dB)
+        static constexpr float satV = 0.95f;      // seuil de la saturation douce d'entree (V)
     };
 
     //--------------------------------------------------------------------------
