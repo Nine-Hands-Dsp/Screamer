@@ -75,7 +75,7 @@ public:
     static juce::StringArray gateNames() { return { "Off", "Light", "Medium", "Strong" }; }
 
     // ---- informations pour la fenetre ----
-    NineHandsSize::OwnSize ownSize;          // taille choisie pour cette fenêtre, enregistrée avec le projet
+    NineHandsSize::OwnSize ownSize;          // taille choisie pour cette fenêtre, le temps de la session
     std::atomic<int> currentPreset { 0 };      // 0.. usine, puis userIndex / editedIndex de NineHandsPresets.h
     std::atomic<int> presetCounter { 0 };
     NineHandsPresets::Library presets { JucePlugin_Name, [this] (juce::XmlElement& x) { writePreset (x); }, [this] (const juce::XmlElement& x) { readPreset (x); },
