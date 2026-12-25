@@ -90,6 +90,7 @@ private:
     void handleMidiMenu (int r);
     void showPresetMenu();
     void stepPreset (int delta);
+    void say (const juce::String&);                         // message bref a la place du nom du preset
     void rebuildCaches (float scale = 0.0f);
     float physicalScale() const;
     juce::Rectangle<int> scaled (juce::Rectangle<float> r) const;
@@ -114,6 +115,8 @@ private:
     juce::Typeface::Ptr labelFace, boldFace, lightFace;
     NineHandsMenu::MenuLnf menuLnf;        // menus clic droit au design d'Octopus
     NineHandsWindow::HostLock hostLock;    // fenetre du DAW : jamais sous 60 %, jamais au-dela de 150 %
+    NineHandsWindow::SizeKeeper sizeKeeper;
+    NineHandsPresets::Menus userPresets { proc.presets, *this, [this] (const juce::String& s) { say (s); } };
     juce::Path printPath;                  // textes + graduations + filets, en unites du plugin
     std::unique_ptr<juce::Drawable> logo;
 
